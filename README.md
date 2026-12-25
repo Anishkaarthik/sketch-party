@@ -1,6 +1,6 @@
 # SketchParty
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.34.
+This project was made using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.34.
 
 ## Development server
 
