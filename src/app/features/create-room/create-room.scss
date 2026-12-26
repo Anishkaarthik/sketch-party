@@ -1,0 +1,131 @@
+.room-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 16px;
+
+  background:
+    radial-gradient(circle at 15% 15%, #38234c, transparent 35%),
+    radial-gradient(circle at 85% 85%, #263d50, transparent 35%),
+    #101116;
+
+  color: white;
+}
+
+.room-card {
+  width: 100%;
+  max-width: 480px;
+  background: #1b1c24;
+  border: 1px solid #353440;
+  border-radius: 24px;
+  padding: 36px;
+  box-shadow: 0 20px 70px #0006;
+}
+
+.back {
+  color: #b78aff;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+h1 {
+  margin: 28px 0 8px;
+  font-size: 34px;
+}
+
+.subtitle {
+  color: #aaa7b5;
+  margin-bottom: 30px;
+  line-height: 1.5;
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  background: #111219;
+  border: 1px solid #41404d;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+select:focus {
+  outline: 2px solid #a855f7;
+}
+
+.settings {
+  margin: 24px 0;
+  background: #13141b;
+  padding: 20px;
+  border-radius: 14px;
+}
+
+.settings h3 {
+  margin-top: 0;
+  color: #c59bff;
+  font-size: 16px;
+}
+
+.setting {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+  border-bottom: 1px solid #ffffff0d;
+}
+
+.setting:last-child {
+  border-bottom: none;
+}
+
+.setting span {
+  color: #aaa7b5;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  background: linear-gradient(100deg, #9333ea, #6366f1);
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  background: #421f29;
+  color: #ff9eac;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 480px) {
+  .room-card {
+    padding: 24px;
+  }
+}

@@ -1,0 +1,85 @@
+<main class="room-page">
+
+  <section class="room-card">
+
+    <a routerLink="/dashboard" class="back">
+      ← Back to dashboard
+    </a>
+
+    <h1>Create Room</h1>
+
+    <p class="subtitle">
+      Gather your friends and let the chaos begin.
+    </p>
+
+    <form (ngSubmit)="createRoom()">
+
+      <label for="maxPlayers">
+        Maximum players
+      </label>
+
+      <select
+        id="maxPlayers"
+        name="maxPlayers"
+        [(ngModel)]="maxPlayers"
+      >
+
+        @for (count of playerOptions; track count) {
+          <option [ngValue]="count">
+            {{ count }} Players
+          </option>
+        }
+
+      </select>
+
+      <div class="settings">
+
+        <h3>Game settings</h3>
+
+        <div class="setting">
+          <span>Prompts per player</span>
+          <strong>1</strong>
+        </div>
+
+        <div class="setting">
+          <span>Drawing rounds</span>
+          <strong>3</strong>
+        </div>
+
+        <div class="setting">
+          <span>Drawing time</span>
+          <strong>3 minutes</strong>
+        </div>
+
+        <div class="setting">
+          <span>Drawings per story</span>
+          <strong>3</strong>
+        </div>
+
+        <div class="setting">
+          <span>Story time</span>
+          <strong>5 minutes</strong>
+        </div>
+
+        <div class="setting">
+          <span>Voting</span>
+          <strong>Anonymous</strong>
+        </div>
+
+      </div>
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Creating Room...' : 'Create Room' }}
+      </button>
+
+    </form>
+
+    @if (errorMessage()) {
+      <p class="error">
+        {{ errorMessage() }}
+      </p>
+    }
+
+  </section>
+
+</main>

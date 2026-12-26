@@ -1,0 +1,58 @@
+<main class="dashboard">
+
+  <header class="navbar">
+    <h1>Sketch<span>Party</span></h1>
+
+    <div class="profile">
+      <div class="avatar">
+        {{ playerName().charAt(0).toUpperCase() }}
+      </div>
+
+      <div class="player-info">
+        <strong>{{ playerName() }}</strong>
+        <small>{{ isGuest() ? 'Guest' : 'Member' }}</small>
+      </div>
+
+      <button class="logout" (click)="logout()">
+        Log out
+      </button>
+    </div>
+  </header>
+
+  <section class="content">
+
+    <h2>Ready to play?</h2>
+
+    <p class="subtitle">
+      Terrible drawings. Incredible stories.
+    </p>
+
+    <div class="game-options">
+
+      <a routerLink="/create-room" class="game-card create">
+        <div class="icon">＋</div>
+        <h3>Create Room</h3>
+        <p>Host a game and invite your friends.</p>
+      </a>
+
+      <a routerLink="/join-room" class="game-card join">
+        <div class="icon">→</div>
+        <h3>Join Room</h3>
+        <p>Enter a room code and join the chaos.</p>
+      </a>
+
+      <div class="game-card single">
+        <div class="icon">✎</div>
+        <h3>Single Player</h3>
+        <p>Coming soon</p>
+      </div>
+
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
+    }
+
+  </section>
+
+</main>

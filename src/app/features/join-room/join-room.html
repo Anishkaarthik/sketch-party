@@ -1,0 +1,67 @@
+<main class="room-page">
+
+  <section class="room-card">
+
+    <a routerLink="/dashboard" class="back">
+      ← Back to dashboard
+    </a>
+
+    <div class="brand">
+      Sketch<span>Party</span>
+    </div>
+
+    <h1>Join Room</h1>
+
+    <p class="subtitle">
+      Your friends are waiting for you.
+    </p>
+
+    <form (ngSubmit)="joinRoom()">
+
+      <label for="roomCode">
+        Enter room code
+      </label>
+
+      <input
+        id="roomCode"
+        name="roomCode"
+        type="text"
+        [(ngModel)]="roomCode"
+        (ngModelChange)="formatRoomCode()"
+        placeholder="ABC123"
+        maxlength="6"
+        autocomplete="off"
+        spellcheck="false"
+        required
+      />
+
+      <div class="character-count">
+        {{ roomCode.length }}/6
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="loading() || roomCode.length !== 6"
+      >
+        {{ loading() ? 'Joining...' : 'Join Room' }}
+      </button>
+
+    </form>
+
+    @if (errorMessage()) {
+      <p class="error" role="alert">
+        {{ errorMessage() }}
+      </p>
+    }
+
+    <div class="separator">
+      <span>OR</span>
+    </div>
+
+    <a routerLink="/create-room" class="create-link">
+      Create your own room
+    </a>
+
+  </section>
+
+</main>
