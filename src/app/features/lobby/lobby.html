@@ -1,1 +1,306 @@
-<p>lobby works!</p>
+<main class="lobby-page">
+
+  <header class="navbar">
+
+    <h1>Sketch<span>Party</span></h1>
+
+    <div
+      class="connection"
+      [class.connected]="connectionStatus() === 'Connected'"
+    >
+      <span class="dot"></span>
+      {{ connectionStatus() }}
+    </div>
+
+  </header>
+
+  @if (loading()) {
+
+    <div class="center-message">
+      <h2>Loading lobby...</h2>
+    </div>
+
+  } @else if (room(); as currentRoom) {
+
+    <section class="lobby-container">
+
+      <div class="room-header">
+
+        <div>
+          <p class="eyebrow">MULTIPLAYER</p>
+          <h2>Game Lobby</h2>
+          <p class="subtitle">
+            Invite your friends and get ready.
+          </p>
+        </div>
+
+        <div class="room-code-box">
+
+          <small>ROOM CODE</small>
+
+          <div class="code-content">
+
+            <strong>{{ currentRoom.room_code }}</strong>
+
+            <button
+              class="copy-button"
+              (click)="copyRoomCode()"
+            >
+              {{ copied() ? 'Copied!' : 'Copy' }}
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="lobby-grid">
+
+        <!-- PLAYER LIST -->
+
+        <section class="panel">
+
+          <div class="panel-header">
+
+            <h3>Players</h3>
+
+            <span class="count">
+             {{ onlinePlayers().length }}
+/
+{{ currentRoom.max_players }}
+            </span>
+
+          </div>
+
+          <div class="players-list">
+
+            @for (player of onlinePlayers(); track player.id) {
+
+              <div class="player-row">
+
+                <div class="avatar">
+                  {{ player.username.charAt(0).toUpperCase() }}
+                </div>
+
+                <div class="player-details">
+
+                  <div class="player-name">
+
+                    {{ player.username }}
+
+                    @if (player.user_id === currentRoom.host_id) {
+                      <span class="crown">👑</span>
+                    }
+
+                    @if (player.user_id === currentUserId()) {
+                      <span class="you">You</span>
+                    }
+
+                  </div>
+
+                  <small>
+                    {{
+                      player.user_id === currentRoom.host_id
+                        ? 'Host'
+                        : 'Player'
+                    }}
+                  </small>
+
+                </div>
+
+                <span
+                  class="ready-badge"
+                  [class.ready]="player.is_ready"
+                >
+                  {{ player.is_ready ? 'Ready' : 'Waiting' }}
+                </span>
+
+              </div>
+
+            }
+
+          </div>
+
+          <div class="ready-summary">
+
+            <span>
+              {{ readyCount() }} of {{ onlinePlayers ().length }}
+              players ready
+            </span>
+
+            <progress
+              [value]="readyCount()"
+              [max]="onlinePlayers().length || 1"
+            ></progress>
+
+          </div>
+
+        </section>
+
+        <!-- GAME SETTINGS -->
+
+        <section class="panel">
+
+          <div class="panel-header">
+            <h3>Game Settings</h3>
+          </div>
+
+          <div class="settings-list">
+
+            <div class="setting">
+              <span>Maximum players</span>
+              <strong>{{ currentRoom.max_players }}</strong>
+            </div>
+
+            <div class="setting">
+              <span>Prompts per player</span>
+              <strong>
+                {{ currentRoom.settings.prompts_per_player }}
+              </strong>
+            </div>
+
+            <div class="setting">
+              <span>Drawing rounds</span>
+              <strong>
+                {{ currentRoom.settings.drawing_rounds }}
+              </strong>
+            </div>
+
+            <div class="setting">
+              <span>Drawing time</span>
+              <strong>
+                {{ currentRoom.settings.drawing_time / 60 }} min
+              </strong>
+            </div>
+
+            <div class="setting">
+              <span>Drawings per story</span>
+              <strong>
+                {{ currentRoom.settings.drawings_per_story }}
+              </strong>
+            </div>
+
+            <div class="setting">
+              <span>Story time</span>
+              <strong>
+                {{ currentRoom.settings.story_time / 60 }} min
+              </strong>
+            </div>
+
+            <div class="setting">
+              <span>Story word limit</span>
+              <strong>
+                {{ currentRoom.settings.story_word_limit }}
+              </strong>
+            </div>
+
+            <div class="setting">
+              <span>Anonymous voting</span>
+              <strong>
+                {{
+                  currentRoom.settings.anonymous_voting
+                    ? 'Enabled'
+                    : 'Disabled'
+                }}
+              </strong>
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- GAME CONTROLS -->
+
+      <section class="controls">
+
+        @if (presenceError()) {
+
+  <p>{{ presenceError() }}</p>
+
+} @else if (!presenceReady()) {
+
+  <p>Synchronising players...</p>
+
+} @else if (playersNeeded() > 0) {
+
+          <p>
+            Waiting for {{ playersNeeded() }} more
+            {{ playersNeeded() === 1 ? 'player' : 'players' }}
+            to begin.
+          </p>
+
+        } @else if (!allReady()) {
+
+          <p>Waiting for everyone to get ready.</p>
+
+        } @else {
+
+          <p class="everyone-ready">
+            Everyone is ready!
+          </p>
+
+        }
+
+        @if (isHost()) {
+
+          <button class="primary-button" disabled>
+            Start Game
+          </button>
+
+          <small>
+            Game engine coming soon
+          </small>
+
+        } @else {
+
+          <button
+            class="primary-button"
+            [class.unready]="currentPlayer()?.is_ready"
+            [disabled]="
+              updating() ||
+              !currentPlayer() ||
+              currentRoom.status !== 'waiting'
+            "
+            (click)="toggleReady()"
+          >
+            {{
+              updating()
+                ? 'Updating...'
+                : currentPlayer()?.is_ready
+                  ? 'Unready'
+                  : 'Ready Up'
+            }}
+          </button>
+
+        }
+
+      </section>
+
+      <a routerLink="/dashboard" class="dashboard-link">
+        ← Back to dashboard
+      </a>
+
+    </section>
+
+  }
+
+  @if (errorMessage()) {
+
+    <div class="error-message" role="alert">
+
+      {{ errorMessage() }}
+
+      @if (!room()) {
+        <a routerLink="/dashboard">
+          Return to dashboard
+        </a>
+      }
+
+    </div>
+
+  }
+
+</main>

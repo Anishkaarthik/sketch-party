@@ -243,4 +243,65 @@ async unsubscribeFromRoom(
   await this.supabase.removeChannel(channel);
 
 }
+
+// Track players currently connected to a lobby
+subscribeToPresence(
+  roomId: string,
+  userId: string,
+  onSync: (onlineIds: string[]) => void,
+  onStatus: (status: string) => void
+): RealtimeChannel {
+
+  const channel = this.supabase.channel(
+    `presence-${roomId}`
+  );
+
+  channel
+    .on(
+      'presence',
+      { event: 'sync' },
+      () => {
+
+        const state = channel.presenceState<{
+          user_id: string;
+        }>();
+
+        const onlineIds = Object.values(state)
+          .flat()
+          .map(player => player.user_id)
+          .filter(id => typeof id === 'string');
+
+        onSync([...new Set(onlineIds)]);
+
+      }
+    )
+    .subscribe(async (status) => {
+
+      onStatus(status);
+
+      if (status === 'SUBSCRIBED') {
+
+        try {
+
+          const result = await channel.track({
+            user_id: userId,
+            online_at: new Date().toISOString()
+          });
+
+          if (result !== 'ok') {
+            onStatus('TRACK_FAILED');
+          }
+
+        } catch {
+
+          onStatus('TRACK_FAILED');
+
+        }
+
+      }
+
+    });
+
+  return channel;
+}
 }
