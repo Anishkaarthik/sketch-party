@@ -304,4 +304,35 @@ subscribeToPresence(
 
   return channel;
 }
+
+// Update player connection heartbeat
+async updateHeartbeat(roomId: string): Promise<void> {
+
+  const { error } = await this.supabase.rpc(
+    'update_heartbeat',
+    {
+      p_room_id: roomId
+    }
+  );
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+
+// Leave the current multiplayer room
+async leaveRoom(roomId: string): Promise<void> {
+
+  const { error } = await this.supabase.rpc(
+    'leave_room',
+    {
+      p_room_id: roomId
+    }
+  );
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
 }

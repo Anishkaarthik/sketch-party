@@ -433,3 +433,121 @@ progress {
     font-size: 11px;
   }
 }
+
+.leave-button {
+  display: block;
+  margin: 30px auto 0;
+  padding: 12px 24px;
+  background: transparent;
+  border: 1px solid #804456;
+  border-radius: 10px;
+  color: #ff9eac;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.leave-button:hover {
+  background: #421f29;
+  border-color: #e36b83;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+}
+
+.leave-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 34px;
+  background: #1b1c24;
+  border: 1px solid #403847;
+  border-radius: 22px;
+  box-shadow: 0 24px 80px #0009;
+  text-align: center;
+  animation: modal-appear 0.2s ease;
+}
+
+.leave-modal h2 {
+  margin: 0 0 14px;
+  font-size: 26px;
+  color: white;
+}
+
+.leave-modal p {
+  color: #aaa7b5;
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 14px;
+}
+
+.modal-buttons button {
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.cancel-button {
+  background: #2c2d38;
+  border: 1px solid #41404d;
+  color: white;
+}
+
+.cancel-button:hover {
+  background: #383946;
+}
+
+.confirm-leave-button {
+  background: #b83250;
+  border: 1px solid #b83250;
+  color: white;
+}
+
+.confirm-leave-button:hover {
+  background: #d43b5d;
+}
+
+.modal-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.heartbeat-warning {
+  text-align: center;
+  color: #f5bd69;
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+@keyframes modal-appear {
+
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}

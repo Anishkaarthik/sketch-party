@@ -279,9 +279,25 @@
 
       </section>
 
-      <a routerLink="/dashboard" class="dashboard-link">
-        ← Back to dashboard
-      </a>
+      @if (currentRoom.status === 'waiting') {
+
+  <button
+    class="leave-button"
+    (click)="openLeaveDialog()"
+    [disabled]="leaving()"
+  >
+    Leave Room
+  </button>
+
+}
+
+@if (heartbeatError()) {
+
+  <p class="heartbeat-warning">
+    {{ heartbeatError() }}
+  </p>
+
+}
 
     </section>
 
@@ -302,5 +318,64 @@
     </div>
 
   }
+
+  @if (showLeaveDialog()) {
+
+  <div class="modal-overlay">
+
+    <section
+      class="leave-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="leave-title"
+    >
+
+      <h2 id="leave-title">
+        Leave Room?
+      </h2>
+
+      @if (isHost()) {
+
+        <p>
+          You're currently the host.
+          Another connected player will take over
+          when available.
+        </p>
+
+      } @else {
+
+        <p>
+          You'll leave the current lobby.
+          You can rejoin using the room code
+          if the room is still available.
+        </p>
+
+      }
+
+      <div class="modal-buttons">
+
+        <button
+          class="cancel-button"
+          (click)="cancelLeave()"
+          [disabled]="leaving()"
+        >
+          Stay
+        </button>
+
+        <button
+          class="confirm-leave-button"
+          (click)="confirmLeave()"
+          [disabled]="leaving()"
+        >
+          {{ leaving() ? 'Leaving...' : 'Leave Room' }}
+        </button>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
 
 </main>

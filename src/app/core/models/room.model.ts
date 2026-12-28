@@ -15,7 +15,8 @@ export interface RoomSettings {
 export interface Room {
   id: string;
   room_code: string;
-  host_id: string;
+  host_id: string | null;
+membership_version: number;
   max_players: number;
   status: 'waiting' | 'playing' | 'finished' | 'closed';
   settings: RoomSettings;

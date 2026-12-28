@@ -6,12 +6,17 @@ import {
   computed
 } from '@angular/core';
 
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  RouterLink
+} from '@angular/router';
 import { RealtimeChannel } from '@supabase/supabase-js';
 
 import { RoomService } from '../../core/services/room.service';
 import { Room } from '../../core/models/room.model';
 import { Player } from '../../core/models/player.model';
+
 
 @Component({
   selector: 'app-lobby',
@@ -45,6 +50,14 @@ export class Lobby implements OnInit, OnDestroy {
   connectionStatus = signal('Connecting');
 
   private channel?: RealtimeChannel;
+  private heartbeatTimer?: ReturnType<typeof setInterval>;
+
+leaving = signal(false);
+
+showLeaveDialog = signal(false);
+
+heartbeatError = signal('');
+
   private presenceChannel?: RealtimeChannel;
 
 onlinePlayerIds = signal<string[]>([]);
@@ -82,10 +95,11 @@ allReady = computed(() =>
     player => player.is_ready
   )
 );
-  constructor(
-    private route: ActivatedRoute,
-    private roomService: RoomService
-  ) {}
+ constructor(
+  private route: ActivatedRoute,
+  private router: Router,
+  private roomService: RoomService
+) {}
 
   async ngOnInit(): Promise<void> {
 
@@ -110,6 +124,7 @@ allReady = computed(() =>
       if (this.destroyed) return;
 
       this.room.set(room);
+      this.startHeartbeat(room.id);
       this.presenceChannel =
   this.roomService.subscribeToPresence(
 
@@ -292,9 +307,129 @@ allReady = computed(() =>
     }
   }
 
+  private startHeartbeat(roomId: string): void {
+
+  this.stopHeartbeat();
+
+  void this.sendHeartbeat(roomId);
+
+  this.heartbeatTimer = setInterval(() => {
+
+    void this.sendHeartbeat(roomId);
+
+  }, 15000);
+}
+
+
+private async sendHeartbeat(
+  roomId: string
+): Promise<void> {
+
+  if (this.destroyed || this.leaving()) return;
+
+  try {
+
+    await this.roomService.updateHeartbeat(roomId);
+
+    this.heartbeatError.set('');
+
+  } catch (error: any) {
+
+    if (this.destroyed || this.leaving()) return;
+
+    const message = error?.message || '';
+
+    if (
+      message.includes('You are not a room member') ||
+      message.includes('Room unavailable')
+    ) {
+
+      this.stopHeartbeat();
+
+      this.heartbeatError.set(
+        'Your room membership has expired.'
+      );
+
+      await this.router.navigate(
+        ['/dashboard'],
+        { replaceUrl: true }
+      );
+
+      return;
+    }
+
+    this.heartbeatError.set(
+      'Connection interrupted. Retrying...'
+    );
+
+    console.error('Heartbeat error:', message);
+
+  }
+}
+
+private stopHeartbeat(): void {
+
+  if (this.heartbeatTimer !== undefined) {
+
+    clearInterval(this.heartbeatTimer);
+
+    this.heartbeatTimer = undefined;
+
+  }
+}
+
+openLeaveDialog(): void {
+  this.showLeaveDialog.set(true);
+}
+
+
+cancelLeave(): void {
+  this.showLeaveDialog.set(false);
+}
+
+
+async confirmLeave(): Promise<void> {
+
+  const room = this.room();
+
+  if (!room || this.leaving()) return;
+
+  this.leaving.set(true);
+  this.errorMessage.set('');
+
+  try {
+
+    await this.roomService.leaveRoom(room.id);
+
+    this.stopHeartbeat();
+
+    this.showLeaveDialog.set(false);
+
+    await this.router.navigate(
+      ['/dashboard'],
+      { replaceUrl: true }
+    );
+
+  } catch (error: any) {
+
+    this.errorMessage.set(
+      error.message || 'Unable to leave room.'
+    );
+
+    this.showLeaveDialog.set(false);
+
+  } finally {
+
+    this.leaving.set(false);
+
+  }
+}
+
   ngOnDestroy(): void {
 
   this.destroyed = true;
+
+  this.stopHeartbeat();
 
   if (this.channel) {
 
