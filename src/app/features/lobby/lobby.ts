@@ -17,12 +17,14 @@ import { RoomService } from '../../core/services/room.service';
 import { Room } from '../../core/models/room.model';
 import { Player } from '../../core/models/player.model';
 
+import { Chat } from '../chat/chat';
+
 type ModerationAction = 'kick' | 'ban' | 'transfer';
 
 @Component({
   selector: 'app-lobby',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, Chat],
   templateUrl: './lobby.html',
   styleUrl: './lobby.scss'
 })

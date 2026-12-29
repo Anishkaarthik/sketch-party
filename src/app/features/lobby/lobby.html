@@ -260,6 +260,13 @@
 
         </section>
 
+        <app-chat
+  [roomId]="currentRoom.id"
+  [userId]="currentUserId()"
+  [isHost]="isHost()"
+  [chatEnabled]="currentRoom.settings.chat_enabled"
+></app-chat>
+
       </div>
 
       <!-- GAME CONTROLS -->

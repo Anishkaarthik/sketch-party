@@ -59,7 +59,7 @@
 }
 
 .lobby-container {
-  max-width: 1100px;
+  max-width: 1450px;
   margin: auto;
   padding: 60px 24px 20px;
 }
@@ -661,6 +661,36 @@ progress {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+
+}
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    minmax(0, 1fr)
+    minmax(0, 1.1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 1150px) {
+
+  .lobby-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  app-chat {
+    grid-column: 1 / -1;
+  }
+
+}
+
+@media (max-width: 768px) {
+
+  .lobby-grid {
+    grid-template-columns: 1fr;
   }
 
 }

@@ -1,0 +1,137 @@
+<section class="chat-panel">
+
+  <header class="chat-header">
+
+    <h3>Room Chat</h3>
+
+    <span
+      class="chat-status"
+      [class.online]="connected()"
+    >
+      {{ connected() ? 'Live' : 'Connecting' }}
+    </span>
+
+  </header>
+
+  <div class="messages" #messageContainer>
+
+    @for (message of messages(); track message.id) {
+
+      <div
+        class="message"
+        [class.mine]="message.sender_id === userId"
+      >
+
+        <div class="chat-avatar">
+          {{ message.username.charAt(0).toUpperCase() }}
+        </div>
+
+        <div class="message-content">
+
+          <div class="message-header">
+
+            <strong>{{ message.username }}</strong>
+
+            <small>
+              {{ message.created_at | date:'shortTime' }}
+            </small>
+
+            @if (isHost && !message.is_deleted) {
+
+              <button
+                class="delete-message"
+                (click)="removeMessage(message)"
+                aria-label="Remove message"
+                title="Remove message"
+              >
+                ×
+              </button>
+
+            }
+
+          </div>
+
+          <p [class.deleted]="message.is_deleted">
+            {{ message.message }}
+          </p>
+
+        </div>
+
+      </div>
+
+    } @empty {
+
+      <div class="empty-chat">
+        <span>💬</span>
+        <p>No messages yet.</p>
+        <small>Start the conversation!</small>
+      </div>
+
+    }
+
+  </div>
+
+  <div class="typing-indicator" aria-live="polite">
+
+    @if (activeTypers().length === 1) {
+
+      {{ activeTypers()[0].username }} is typing...
+
+    } @else if (activeTypers().length > 1) {
+
+      {{ activeTypers().length }} players are typing...
+
+    }
+
+  </div>
+
+  @if (chatEnabled) {
+
+    <form
+      class="chat-input"
+      (ngSubmit)="sendMessage()"
+    >
+
+      <input
+        type="text"
+        name="message"
+        [(ngModel)]="messageText"
+        (ngModelChange)="onTyping()"
+        placeholder="Write a message..."
+        aria-label="Chat message"
+        autocomplete="off"
+        maxlength="300"
+        [disabled]="sending()"
+      />
+
+      <button
+        type="submit"
+        aria-label="Send message"
+        [disabled]="sending() || !messageText.trim()"
+      >
+        ➤
+      </button>
+
+    </form>
+
+    <small class="character-count">
+      {{ messageText.length }}/300
+    </small>
+
+  } @else {
+
+    <p class="chat-disabled">
+      Chat has been disabled by the host.
+    </p>
+
+  }
+
+  @if (errorMessage()) {
+
+    <p class="chat-error" role="alert">
+      {{ errorMessage() }}
+    </p>
+
+  }
+
+</section>
