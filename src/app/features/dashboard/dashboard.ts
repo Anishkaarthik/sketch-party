@@ -4,7 +4,11 @@ import {
   signal
 } from '@angular/core';
 
-import { Router, RouterLink } from '@angular/router';
+import {
+  Router,
+  RouterLink,
+  ActivatedRoute
+} from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -21,11 +25,46 @@ export class Dashboard implements OnInit {
   errorMessage = signal('');
 
   constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
+  private authService: AuthService,
+  private router: Router,
+  private route: ActivatedRoute
+) {}
 
   async ngOnInit(): Promise<void> {
+
+    const reason = this.route.snapshot.queryParamMap.get('reason');
+
+if (reason === 'kick') {
+
+  this.roomNotification.set(
+    'You were kicked from the room by the host.'
+  );
+
+} else if (reason === 'ban') {
+
+  this.roomNotification.set(
+    'You have been banned from that room.'
+  );
+
+} else if (reason === 'expired') {
+
+  this.roomNotification.set(
+    'Your previous room membership expired.'
+  );
+
+}
+
+if (reason) {
+
+  void this.router.navigate([], {
+    relativeTo: this.route,
+    queryParams: { reason: null },
+    queryParamsHandling: 'merge',
+    replaceUrl: true
+  });
+
+}
+
     try {
       const session = await this.authService.getSession();
 
@@ -51,4 +90,6 @@ export class Dashboard implements OnInit {
       this.errorMessage.set('Logout failed. Please try again.');
     }
   }
+
+  roomNotification = signal('');
 }

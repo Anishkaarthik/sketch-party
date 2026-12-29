@@ -180,3 +180,26 @@
     font-size: 22px;
   }
 }
+
+.room-notification {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 550px;
+  margin: 0 auto 32px;
+  padding: 16px 20px;
+  background: #421f29;
+  border: 1px solid #804456;
+  color: #ffb6c0;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.room-notification button {
+  border: none;
+  background: transparent;
+  color: #ffb6c0;
+  font-size: 24px;
+  cursor: pointer;
+}

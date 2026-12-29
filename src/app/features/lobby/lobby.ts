@@ -17,6 +17,7 @@ import { RoomService } from '../../core/services/room.service';
 import { Room } from '../../core/models/room.model';
 import { Player } from '../../core/models/player.model';
 
+type ModerationAction = 'kick' | 'ban' | 'transfer';
 
 @Component({
   selector: 'app-lobby',
@@ -65,8 +66,23 @@ onlinePlayerIds = signal<string[]>([]);
 presenceReady = signal(false);
 
 presenceError = signal('');
+
+activePlayerMenu = signal<string | null>(null);
+
+selectedPlayer = signal<Player | null>(null);
+
+selectedAction = signal<ModerationAction | null>(null);
+
+moderating = signal(false);
+
+moderationMessage = signal('');
+
+private membershipId: string | null = null;
+
+private handlingRemoval = false;
   private destroyed = false;
   private refreshVersion = 0;
+
 
   currentPlayer = computed(() =>
     this.players().find(
@@ -229,10 +245,18 @@ allReady = computed(() =>
         version !== this.refreshVersion
       ) return;
 
-      this.room.set(updatedRoom);
-      this.players.set(players);
-      this.errorMessage.set('');
+     this.room.set(updatedRoom);
+this.players.set(players);
 
+const myMembership = players.find(
+  player => player.user_id === this.currentUserId()
+);
+
+if (myMembership) {
+  this.membershipId = myMembership.id;
+}
+
+this.errorMessage.set('');
     } catch (error: any) {
 
       if (version !== this.refreshVersion) return;
@@ -325,7 +349,11 @@ private async sendHeartbeat(
   roomId: string
 ): Promise<void> {
 
-  if (this.destroyed || this.leaving()) return;
+  if (
+    this.destroyed ||
+    this.leaving() ||
+    this.handlingRemoval
+  ) return;
 
   try {
 
@@ -344,18 +372,10 @@ private async sendHeartbeat(
       message.includes('Room unavailable')
     ) {
 
-      this.stopHeartbeat();
-
-      this.heartbeatError.set(
-        'Your room membership has expired.'
-      );
-
-      await this.router.navigate(
-        ['/dashboard'],
-        { replaceUrl: true }
-      );
+      await this.handleRemoval();
 
       return;
+
     }
 
     this.heartbeatError.set(
@@ -423,6 +443,177 @@ async confirmLeave(): Promise<void> {
     this.leaving.set(false);
 
   }
+}
+
+togglePlayerMenu(playerId: string): void {
+
+  if (!this.isHost()) return;
+
+  if (this.activePlayerMenu() === playerId) {
+
+    this.activePlayerMenu.set(null);
+
+  } else {
+
+    this.activePlayerMenu.set(playerId);
+
+  }
+}
+
+
+openModerationDialog(
+  player: Player,
+  action: ModerationAction
+): void {
+
+  if (!this.isHost()) return;
+
+  if (player.user_id === this.currentUserId()) return;
+
+  this.selectedPlayer.set(player);
+
+  this.selectedAction.set(action);
+
+  this.activePlayerMenu.set(null);
+
+  this.moderationMessage.set('');
+
+}
+
+
+cancelModeration(): void {
+
+  if (this.moderating()) return;
+
+  this.selectedPlayer.set(null);
+
+  this.selectedAction.set(null);
+
+}
+
+
+async confirmModeration(): Promise<void> {
+
+  const room = this.room();
+
+  const player = this.selectedPlayer();
+
+  const action = this.selectedAction();
+
+  if (
+    !room ||
+    !player ||
+    !action ||
+    !this.isHost() ||
+    this.moderating()
+  ) return;
+
+  this.moderating.set(true);
+
+  this.errorMessage.set('');
+
+  try {
+
+    await this.roomService.moderatePlayer(
+      room.id,
+      player.id,
+      action
+    );
+
+    if (action === 'kick') {
+
+      this.moderationMessage.set(
+        `${player.username} was kicked from the room.`
+      );
+
+    } else if (action === 'ban') {
+
+      this.moderationMessage.set(
+        `${player.username} was banned from the room.`
+      );
+
+    } else {
+
+      this.moderationMessage.set(
+        `${player.username} is now the host.`
+      );
+
+    }
+
+    await this.refreshLobby();
+
+    setTimeout(() => {
+
+      this.moderationMessage.set('');
+
+    }, 4000);
+
+  } catch (error: any) {
+
+    this.errorMessage.set(
+      error.message || 'Moderation action failed.'
+    );
+
+  } finally {
+
+    this.moderating.set(false);
+
+    this.selectedPlayer.set(null);
+
+    this.selectedAction.set(null);
+
+  }
+}
+
+private async handleRemoval(): Promise<void> {
+
+  if (
+    this.handlingRemoval ||
+    this.leaving() ||
+    this.destroyed
+  ) return;
+
+  this.handlingRemoval = true;
+
+  this.stopHeartbeat();
+
+  let reason = 'expired';
+
+  try {
+
+    if (this.membershipId) {
+
+      const removalReason =
+        await this.roomService.getRemovalReason(
+          this.membershipId
+        );
+
+      if (removalReason) {
+        reason = removalReason;
+      }
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      'Unable to retrieve removal reason:',
+      error
+    );
+
+  }
+
+  if (this.destroyed) return;
+
+  await this.router.navigate(
+    ['/dashboard'],
+    {
+      queryParams: {
+        reason: reason
+      },
+      replaceUrl: true
+    }
+  );
 }
 
   ngOnDestroy(): void {

@@ -116,6 +116,56 @@
                   {{ player.is_ready ? 'Ready' : 'Waiting' }}
                 </span>
 
+                @if (
+  isHost() &&
+  player.user_id !== currentUserId() &&
+  currentRoom.status === 'waiting'
+) {
+
+  <div class="player-menu">
+
+    <button
+      class="menu-trigger"
+      (click)="togglePlayerMenu(player.id)"
+      [attr.aria-label]="'Manage ' + player.username"
+      [attr.aria-expanded]="activePlayerMenu() === player.id"
+    >
+      ⋮
+    </button>
+
+    @if (activePlayerMenu() === player.id) {
+
+      <div class="menu-dropdown">
+
+        <button
+          class="transfer-option"
+          (click)="openModerationDialog(player, 'transfer')"
+        >
+          👑 Make Host
+        </button>
+
+        <button
+          class="kick-option"
+          (click)="openModerationDialog(player, 'kick')"
+        >
+          Kick Player
+        </button>
+
+        <button
+          class="ban-option"
+          (click)="openModerationDialog(player, 'ban')"
+        >
+          Ban Player
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+}
+
               </div>
 
             }
@@ -374,6 +424,122 @@
 
     </section>
 
+  </div>
+
+}
+
+@if (selectedPlayer(); as target) {
+
+  <div class="modal-overlay">
+
+    <section
+      class="leave-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="moderation-title"
+    >
+
+      @switch (selectedAction()) {
+
+        @case ('kick') {
+
+          <h2 id="moderation-title">
+            Kick Player?
+          </h2>
+
+          <p>
+            Remove <strong>{{ target.username }}</strong>
+            from this room?
+            They can rejoin using the room code.
+          </p>
+
+        }
+
+        @case ('ban') {
+
+          <h2 id="moderation-title">
+            Ban Player?
+          </h2>
+
+          <p>
+            <strong>{{ target.username }}</strong>
+            will be removed and their account will
+            be unable to rejoin this room.
+          </p>
+
+        }
+
+        @case ('transfer') {
+
+          <h2 id="moderation-title">
+            Transfer Host?
+          </h2>
+
+          <p>
+            <strong>{{ target.username }}</strong>
+            will receive host privileges.
+            You will remain in the room as a regular player.
+          </p>
+
+        }
+
+      }
+
+      <div class="modal-buttons">
+
+        <button
+          class="cancel-button"
+          (click)="cancelModeration()"
+          [disabled]="moderating()"
+        >
+          Cancel
+        </button>
+
+        <button
+          class="confirm-leave-button"
+          [class.transfer-button]="selectedAction() === 'transfer'"
+          (click)="confirmModeration()"
+          [disabled]="moderating()"
+        >
+
+          @if (moderating()) {
+
+            Processing...
+
+          } @else {
+
+            @switch (selectedAction()) {
+
+              @case ('kick') {
+                Kick
+              }
+
+              @case ('ban') {
+                Ban
+              }
+
+              @case ('transfer') {
+                Transfer
+              }
+
+            }
+
+          }
+
+        </button>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
+
+@if (moderationMessage()) {
+
+  <div class="moderation-toast" role="status">
+    {{ moderationMessage() }}
   </div>
 
 }

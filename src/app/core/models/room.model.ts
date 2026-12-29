@@ -16,9 +16,18 @@ export interface Room {
   id: string;
   room_code: string;
   host_id: string | null;
-membership_version: number;
+  membership_version: number;
   max_players: number;
-  status: 'waiting' | 'playing' | 'finished' | 'closed';
+
+  status:
+    | 'waiting'
+    | 'playing'
+    | 'finished'
+    | 'closed';
+
   settings: RoomSettings;
+
   created_at: string;
+  empty_since: string | null;
+  closed_at: string | null;
 }

@@ -551,3 +551,116 @@ progress {
   }
 
 }
+
+.player-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.menu-trigger {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #aaa7b5;
+  font-size: 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.menu-trigger:hover {
+  background: #353440;
+  color: white;
+}
+
+.menu-dropdown {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  z-index: 50;
+  min-width: 175px;
+  padding: 7px;
+  background: #24242f;
+  border: 1px solid #454255;
+  border-radius: 14px;
+  box-shadow: 0 12px 35px #0008;
+  animation: menu-appear 0.15s ease;
+}
+
+.menu-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 9px;
+  text-align: left;
+  background: transparent;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.menu-dropdown button:hover {
+  background: #ffffff0d;
+}
+
+.menu-dropdown .transfer-option {
+  color: #f6d68b;
+}
+
+.menu-dropdown .kick-option {
+  color: #ffb675;
+}
+
+.menu-dropdown .ban-option {
+  color: #ff8499;
+}
+
+.menu-dropdown .ban-option:hover {
+  background: #542536;
+}
+
+.modal-buttons .transfer-button {
+  background: #7950c9;
+  border-color: #7950c9;
+}
+
+.modal-buttons .transfer-button:hover {
+  background: #9166e3;
+}
+
+.moderation-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  width: max-content;
+  max-width: 90%;
+  padding: 16px 24px;
+  background: #183a30;
+  border: 1px solid #347c61;
+  color: #8ce2b4;
+  border-radius: 14px;
+  font-size: 14px;
+  text-align: center;
+  box-shadow: 0 12px 35px #0006;
+}
+
+@keyframes menu-appear {
+
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}

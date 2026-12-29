@@ -335,4 +335,46 @@ async leaveRoom(roomId: string): Promise<void> {
     throw new Error(error.message);
   }
 }
+
+// Host moderation controls
+async moderatePlayer(
+  roomId: string,
+  memberId: string,
+  action: 'kick' | 'ban' | 'transfer'
+): Promise<void> {
+
+  const { error } = await this.supabase.rpc(
+    'moderate_player',
+    {
+      p_room_id: roomId,
+      p_member_id: memberId,
+      p_action: action
+    }
+  );
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+
+// Retrieve the reason for removal
+async getRemovalReason(
+  memberId: string
+): Promise<string | null> {
+
+  const { data, error } = await this.supabase.rpc(
+    'get_removal_reason',
+    {
+      p_member_id: memberId
+    }
+  );
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data ?? null;
+}
+
 }
